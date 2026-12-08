@@ -16,5 +16,11 @@
 ^src/.*\.o$
 ^src/.*\.so$
 ^src/rust/target$
+^src/rust/vendor$
+^src/vendor$
+^src/\.cargo$
+^src/Makevars$
+^src/Makevars\.win$
+^tools/vendor-crates\.sh$
 ^inst/extdata/synthetic_large\.xlsx$
 ^LICENSE\.md$

@@ -13,7 +13,7 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
 Depends:
-    R (>= 4.1)
+    R (>= 4.2)
 Imports:
     arrow,
     tibble
@@ -24,4 +24,4 @@ Suggests:
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-SystemRequirements: Cargo (Rust's package manager), rustc >= 1.85
+SystemRequirements: Cargo (Rust's package manager), rustc >= 1.85, xz
