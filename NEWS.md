@@ -1,3 +1,13 @@
+# fastexcel (development version)
+
+* The package now ships its Rust crate dependencies in `src/rust/vendor.tar.xz`
+  and builds them offline with `cargo build --offline`. Installing from source
+  no longer downloads crates from crates.io, so the package builds in network
+  sandboxes such as Nix and meets CRAN's policy for Rust packages. Building from
+  source now also needs `xz` to extract the vendored crates.
+* fastexcel now requires R 4.2 or newer. The build script uses the `_`
+  placeholder of the native pipe, which R 4.2 added.
+
 # fastexcel 0.1.0
 
 * Initial release of `fastexcel`, an R package for reading Excel workbooks with a Rust-backed parser.

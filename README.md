@@ -25,8 +25,9 @@ uses [ToucanToco's Rust `fastexcel` crate](https://github.com/ToucanToco/fastexc
 
 ## Requirements
 
-- R 4.1 or newer
+- R 4.2 or newer
 - Rust toolchain with `cargo` and `rustc >= 1.85`
+- `xz`, to extract the vendored Rust crates during installation
 - R package dependency: `arrow`
 - Optional R package dependency: `tibble`
 
@@ -47,6 +48,12 @@ For local development, install from the repository root:
 ```sh
 R CMD INSTALL .
 ```
+
+Installing from source needs no network access for Rust crates. The package
+ships its crate dependencies in `src/rust/vendor.tar.xz`. During installation,
+`configure` (`tools/config.R`) writes `src/Makevars` from `src/Makevars.in`, and
+the build extracts the tarball and runs `cargo build --offline` with
+`src/rust/vendor-config.toml`.
 
 ## Usage
 
@@ -339,6 +346,17 @@ R CMD check .
 
 The Rust crate for the package lives in `src/rust` and is built as part of the R
 package installation process.
+
+After any change to `src/rust/Cargo.lock`, regenerate the vendored crates from
+the repository root and commit the new `src/rust/vendor.tar.xz`:
+
+```sh
+sh tools/vendor-crates.sh
+```
+
+The script needs network access, `cargo`, `xz`, and GNU `tar`. It writes the
+same tarball for the same `Cargo.lock`, so an unchanged lockfile produces no
+diff.
 
 ## License
 
