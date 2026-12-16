@@ -26,7 +26,7 @@ uses [ToucanToco's Rust `fastexcel` crate](https://github.com/ToucanToco/fastexc
 ## Requirements
 
 - R 4.2 or newer
-- Rust toolchain with `cargo` and `rustc >= 1.85`
+- Rust toolchain with `cargo` and `rustc >= 1.89`
 - `xz`, to extract the vendored Rust crates during installation
 - R package dependency: `arrow`
 - Optional R package dependency: `tibble`
