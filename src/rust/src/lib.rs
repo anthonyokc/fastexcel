@@ -19,6 +19,8 @@ use std::sync::Arc;
 use zip::result::ZipError;
 use zip::ZipArchive;
 
+mod write;
+
 const ZIP_MAGIC: &[u8; 4] = b"PK\x03\x04";
 const EMPTY_ZIP_MAGIC: &[u8; 4] = b"PK\x05\x06";
 const SPANNED_ZIP_MAGIC: &[u8; 4] = b"PK\x07\x08";
@@ -882,7 +884,7 @@ fn export_array(values: ArrayRef, array: Robj, schema: Robj) -> Result<()> {
     Ok(())
 }
 
-fn external_pointer_addr<T>(ptr: &Robj) -> Result<*mut T> {
+pub(crate) fn external_pointer_addr<T>(ptr: &Robj) -> Result<*mut T> {
     if !ptr.is_external_pointer() {
         return Err(Error::Other("expected an external pointer".to_string()));
     }
@@ -991,7 +993,7 @@ fn duration_vector(values: &[Option<chrono::Duration>]) -> Robj {
     )
 }
 
-fn to_r_error<E: std::fmt::Display>(err: E) -> Error {
+pub(crate) fn to_r_error<E: std::fmt::Display>(err: E) -> Error {
     Error::Other(err.to_string())
 }
 
@@ -1007,4 +1009,5 @@ extendr_module! {
     fn excel_table_info;
     fn excel_table_columns;
     fn excel_defined_names;
+    use write;
 }

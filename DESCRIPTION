@@ -18,6 +18,8 @@ Imports:
     arrow,
     tibble
 Suggests:
+    bit64,
+    hms,
     knitr,
     pkgdown,
     rmarkdown,

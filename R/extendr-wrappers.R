@@ -40,6 +40,10 @@
   check_extendr_result(.Call(wrap__excel_defined_names, source, zip_limits))
 }
 
+.write_excel_raw <- function(streams, sheet_names) {
+  check_extendr_result(.Call(wrap__write_excel_raw, streams, sheet_names))
+}
+
 check_extendr_result <- function(x) {
   if (inherits(x, "extendr_error")) {
     stop(as.character(x$value), call. = FALSE)
