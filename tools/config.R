@@ -49,20 +49,77 @@ if (is_wasm) {
   message("Building for WebR")
 }
 
+is_windows <- .Platform[["OS.type"]] == "windows"
+
+# R on Windows links with the MinGW-w64 toolchain of Rtools, so cargo must build
+# for the Windows GNU target. Without `--target`, cargo builds for the host
+# target of the toolchain, which rustup sets to the MSVC target by default. Rtools
+# cannot link an MSVC library (undefined `__chkstk` and `??_7type_info@@6B@`).
+windows_target <- function() {
+  if (identical(R.version$arch, "aarch64")) {
+    "aarch64-pc-windows-gnullvm"
+  } else {
+    "x86_64-pc-windows-gnu"
+  }
+}
+
+# The standard library of a target is installed when
+# `rustc --print target-libdir` names a folder that exists.
+rust_target_installed <- function(target) {
+  libdir <- tryCatch(
+    suppressWarnings(system2(
+      "rustc",
+      c("--print", "target-libdir", "--target", target),
+      stdout = TRUE,
+      stderr = FALSE
+    )),
+    error = function(e) character()
+  )
+  length(libdir) == 1L && dir.exists(libdir)
+}
+
+# If the target is missing and rustup is available, install the target. CRAN's
+# Windows machines already have the GNU target, so this never runs there.
+ensure_rust_target <- function(target) {
+  if (rust_target_installed(target)) {
+    return(invisible(target))
+  }
+  if (nzchar(Sys.which("rustup"))) {
+    message("Installing the Rust target `", target, "` with rustup.")
+    system2("rustup", c("target", "add", target))
+  }
+  if (!rust_target_installed(target)) {
+    stop(
+      "\n------------------ [RUST TARGET NOT INSTALLED]------------------\n",
+      "- R on Windows needs the Rust target `", target, "`.\n",
+      "- Install it with: rustup target add ", target, "\n",
+      "----------------------------------------------------------------"
+    )
+  }
+  invisible(target)
+}
+
+# the cargo target, or NULL for the host target
+cargo_target <- if (is_wasm) {
+  webr_target
+} else if (is_windows) {
+  ensure_rust_target(windows_target())
+} else {
+  NULL
+}
+
 # we check if we are making a debug build or not
 # if so, the LIBDIR environment variable becomes:
-# LIBDIR = $(TARGET_DIR)/{wasm32-unknown-emscripten}/debug
+# LIBDIR = $(TARGET_DIR)/{target}/debug
 # this will be used to fill out the LIBDIR env var for Makevars.in
-target_libpath <- if (is_wasm) "wasm32-unknown-emscripten" else NULL
 cfg <- if (is_debug) "debug" else "release"
 
 # used to replace @LIBDIR@
-.libdir <- paste(c(target_libpath, cfg), collapse = "/")
+.libdir <- paste(c(cargo_target, cfg), collapse = "/")
 
 # use this to replace @TARGET@
-# we specify the target _only_ on webR
-# there may be use cases later where this can be adapted or expanded
-.target <- ifelse(is_wasm, paste0("--target=", webr_target), "")
+# we specify the target on webR and on Windows
+.target <- if (is.null(cargo_target)) "" else paste0("--target=", cargo_target)
 
 # add panic exports only for WASM builds
 .panic_exports <- ifelse(
@@ -70,9 +127,6 @@ cfg <- if (is_debug) "debug" else "release"
   "CARGO_PROFILE_DEV_PANIC=\"abort\" CARGO_PROFILE_RELEASE_PANIC=\"abort\" ",
   ""
 )
-
-# read in the Makevars.in file checking
-is_windows <- .Platform[["OS.type"]] == "windows"
 
 # if windows we replace in the Makevars.win.in
 mv_fp <- ifelse(
