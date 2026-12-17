@@ -1,7 +1,8 @@
 # fastexcel <a href="https://anthonyokc.github.io/fastexcel/"><img src="man/figures/logo.png" align="right" height="138" /></a>
 
-`fastexcel` is an R package for reading Excel workbooks with a Rust backend. It
-uses [ToucanToco's Rust `fastexcel` crate](https://github.com/ToucanToco/fastexcel) and returns results in R.
+`fastexcel` is an R package for reading and writing Excel workbooks with a Rust
+backend. It reads with [ToucanToco's Rust `fastexcel` crate](https://github.com/ToucanToco/fastexcel)
+and writes with [`rust_xlsxwriter`](https://github.com/jmcnamara/rust_xlsxwriter).
 
 ## Features
 
@@ -20,14 +21,21 @@ uses [ToucanToco's Rust `fastexcel` crate](https://github.com/ToucanToco/fastexc
 - Read named Excel tables and inspect table dimensions.
 - Inspect sheet and table column metadata, including inferred or specified
   dtypes.
-- Catch validation, parsing, dependency, and resource-limit failures with typed
-  `fastexcel_error` condition classes.
+- Write data frames and Arrow tables to an `.xlsx` workbook with
+  `write_excel()`. It returns the workbook as a raw vector, so you can upload it
+  to cloud storage without a temporary file, and it can also write a file.
+- Catch validation, parsing, writing, dependency, and resource-limit failures
+  with typed `fastexcel_error` condition classes.
 
 ## Requirements
 
 - R 4.2 or newer
 - Rust toolchain with `cargo` and `rustc >= 1.89`
 - `xz`, to extract the vendored Rust crates during installation
+- On Windows, the Rust target `x86_64-pc-windows-gnu`. R on Windows links with
+  the MinGW-w64 tools of Rtools, which cannot link the default MSVC target. If
+  the target is missing, the installation adds it with
+  `rustup target add x86_64-pc-windows-gnu`.
 - R package dependency: `arrow`
 - Optional R package dependency: `tibble`
 
@@ -122,6 +130,37 @@ Read a named Excel table:
 ```r
 read_excel_table(file, "Table1", as = "data.frame")
 ```
+
+### Write a workbook
+
+`write_excel()` writes a data frame, an Arrow `Table` or `RecordBatch`, or a
+list of them (one worksheet each). It returns the `.xlsx` file as a raw vector:
+
+```r
+df <- data.frame(
+  city = c("Tulsa", "Norman"),
+  population = c(413066L, 128026L),
+  updated = as.Date(c("2026-07-01", "2026-07-01"))
+)
+
+bytes <- write_excel(df)
+read_excel(bytes, as = "data.frame")
+```
+
+Give `path` to also write a file. The raw vector is then returned invisibly:
+
+```r
+write_excel(list(cities = df, notes = data.frame(note = "draft")), "cities.xlsx")
+```
+
+To upload the workbook to cloud storage, pass the raw vector to an upload
+function that accepts bytes. No temporary file is needed.
+
+Each worksheet has a bold, frozen header row and column widths that fit the
+first 1,000 rows. `NA` values become empty cells. Excel has no time zones, so a
+`POSIXct` value is written as its clock time in the column's time zone. See
+`?write_excel` for the type rules and the Excel limits (1,048,576 rows, 16,384
+columns, and 32,767 characters in a cell).
 
 ## Benchmark
 
@@ -258,6 +297,21 @@ read_excel(
   `"arrow_record_batch"` is a lower-level Arrow option, and `"arrow_array"` is
   valid only for one-column selections.
 
+### `write_excel()`
+
+```r
+write_excel(x, path = NULL, sheet = NULL)
+```
+
+- `x`: a data frame, an `arrow::Table`, an `arrow::RecordBatch`, or a list of
+  these. Each list element becomes one worksheet.
+- `path`: `NULL`, or a file path to also write the workbook to.
+- `sheet`: `NULL`, or the worksheet name for a single table (default
+  `"Sheet1"`). For a list, the list names are the worksheet names.
+
+The function returns the workbook as a raw vector, invisibly when `path` is
+given.
+
 ### Metadata Helpers
 
 - `excel_sheets(file)`: returns sheet names.
@@ -278,8 +332,8 @@ read_excel(
 
 All package errors inherit from `fastexcel_error`. More specific subclasses are
 used where possible: `fastexcel_validation_error`,
-`fastexcel_resource_limit_error`, `fastexcel_parse_error`, and
-`fastexcel_dependency_error`.
+`fastexcel_resource_limit_error`, `fastexcel_parse_error`,
+`fastexcel_write_error`, and `fastexcel_dependency_error`.
 
 ## Roadmap
 
@@ -354,7 +408,10 @@ the repository root and commit the new `src/rust/vendor.tar.xz`:
 sh tools/vendor-crates.sh
 ```
 
-The script needs network access, `cargo`, `xz`, and GNU `tar`. It writes the
+The script needs network access, `cargo`, `xz`, and GNU `tar`. Do not delete
+the `tests/`, `benches/`, or `examples/` folders of vendored crates to save
+space: some crates, such as `zerocopy`, read files from those folders when they
+compile. It writes the
 same tarball for the same `Cargo.lock`, so an unchanged lockfile produces no
 diff.
 
@@ -365,7 +422,8 @@ This R package is licensed under MIT. See `LICENSE` for details.
 This package links to several upstream Rust crates. In particular, it uses
 ToucanToco's Rust `fastexcel` crate, which is licensed under MIT and provides
 nearly all of this package's Excel parsing functionality. `fastexcel` delegates
-workbook parsing to `calamine`, also licensed under MIT.
+workbook parsing to `calamine`, also licensed under MIT. `write_excel()` uses
+John McNamara's `rust_xlsxwriter` (MIT OR Apache-2.0).
 
 The Rust bridge also links to Apache Arrow Rust crates (`arrow-array` and
 `arrow-schema`, Apache-2.0), `chrono` (MIT OR Apache-2.0), `extendr-api` (MIT),

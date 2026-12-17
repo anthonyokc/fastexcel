@@ -1,11 +1,13 @@
 Package: fastexcel
-Title: Fast Excel Reader Backed by Rust
+Title: Fast Excel Reader and Writer Backed by Rust
 Version: 0.1.0
 Authors@R: person("Anthony Flores", role = c("aut", "cre"), email = "anthonyfloresokc@gmail.com")
 Author: Anthony Flores [aut, cre]
 Maintainer: Anthony Flores <anthonyfloresokc@gmail.com>
 Description: Reads Excel workbooks using the Rust 'fastexcel' crate from
-    ToucanToco and returns Arrow-first results in R.
+    ToucanToco and returns Arrow-first results in R. Writes data frames and
+    'Arrow' tables to 'xlsx' workbooks in memory or on disk using the Rust
+    'rust_xlsxwriter' crate.
 License: MIT + file LICENSE
 URL: https://anthonyokc.github.io/fastexcel/, https://github.com/anthonyokc/fastexcel
 BugReports: https://github.com/anthonyokc/fastexcel/issues

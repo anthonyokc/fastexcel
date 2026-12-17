@@ -1,5 +1,20 @@
 # fastexcel (development version)
 
+* New `write_excel()` writes a data frame, an Arrow `Table` or `RecordBatch`, or
+  a named list of them (one worksheet each) to an `.xlsx` workbook with the Rust
+  `rust_xlsxwriter` crate. It returns the workbook as a raw vector, so callers
+  can upload it to cloud storage without a temporary file, and with `path` it
+  also writes a file. Each worksheet gets a bold, frozen header row and fitted
+  column widths. Errors while writing cells have the new class
+  `fastexcel_write_error`.
+* Installing on Windows now works with a Rust toolchain whose default target is
+  MSVC, as on GitHub's Windows runners. The build now compiles for
+  `x86_64-pc-windows-gnu`, which Rtools can link, and adds that target with
+  `rustup` when it is missing. Before, the link step failed with
+  `undefined reference to __chkstk`.
+* Building from source now needs rustc 1.89 or newer, the minimum version of the
+  `zip` 9 crate that `rust_xlsxwriter` uses. The vendored crates in
+  `src/rust/vendor.tar.xz` grow from 4.4 MB to 7.6 MB.
 * The package now ships its Rust crate dependencies in `src/rust/vendor.tar.xz`
   and builds them offline with `cargo build --offline`. Installing from source
   no longer downloads crates from crates.io, so the package builds in network

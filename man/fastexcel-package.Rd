@@ -4,9 +4,10 @@
 \name{fastexcel-package}
 \alias{fastexcel}
 \alias{fastexcel-package}
-\title{fastexcel: Fast Excel Reader Backed by Rust}
+\title{fastexcel: Fast Excel Reader and Writer Backed by Rust}
 \description{
-Read Excel workbooks into Arrow, data frames, tibbles, or vectors.
+Read Excel workbooks into Arrow, data frames, tibbles, or vectors, and write
+data frames and Arrow tables to \code{.xlsx} workbooks.
 }
 \section{Security and resource limits}{
 
