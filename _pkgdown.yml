@@ -28,6 +28,9 @@ reference:
     contents:
       - read_excel
       - read_excel_table
+  - title: Write Excel files
+    contents:
+      - write_excel
   - title: Workbook metadata
     contents:
       - excel_sheets

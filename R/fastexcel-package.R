@@ -1,6 +1,7 @@
-#' fastexcel: Fast Excel Reader Backed by Rust
+#' fastexcel: Fast Excel Reader and Writer Backed by Rust
 #'
-#' Read Excel workbooks into Arrow, data frames, tibbles, or vectors.
+#' Read Excel workbooks into Arrow, data frames, tibbles, or vectors, and write
+#' data frames and Arrow tables to `.xlsx` workbooks.
 #'
 #' @section Security and resource limits:
 #' Excel workbooks are parsed by native Rust code through upstream Excel and ZIP

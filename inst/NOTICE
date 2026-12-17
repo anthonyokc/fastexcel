@@ -1,7 +1,7 @@
 This package links to upstream Rust crates. The package depends almost entirely
 on fastexcel for Excel parsing, and fastexcel delegates workbook parsing to
-calamine. The package author gratefully acknowledges and thanks the upstream
-authors for their work.
+calamine. The package writes workbooks with rust_xlsxwriter. The package author
+gratefully acknowledges and thanks the upstream authors for their work.
 
 fastexcel
 Copyright (c) 2024 ToucanToco
@@ -18,6 +18,12 @@ Apache Arrow Rust crates: arrow-array, arrow-schema
 License: Apache-2.0
 Repository: https://github.com/apache/arrow-rs
 License text: https://github.com/apache/arrow-rs/blob/master/LICENSE.txt
+
+rust_xlsxwriter
+Copyright (c) John McNamara
+License: MIT OR Apache-2.0
+Repository: https://github.com/jmcnamara/rust_xlsxwriter
+License text: https://github.com/jmcnamara/rust_xlsxwriter/blob/main/LICENSE_MIT
 
 chrono
 License: MIT OR Apache-2.0
